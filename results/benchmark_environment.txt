@@ -1,0 +1,55 @@
+=== Benchmark Environment ===
+Wed Nov 25 16:26:41 MST 2026
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+x86_64
+=== Hardware ===
+Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+17179869184
+6
+12
+=== Power Configuration ===
+System-wide power settings:
+Currently in use:
+ lidwake              1
+ lowpowermode         1
+ standbydelayhigh     86400
+ proximitywake        0
+ standby              1
+ standbydelaylow      10800
+ ttyskeepawake        1
+ hibernatemode        3
+ powernap             0
+ gpuswitch            2
+ hibernatefile        /var/vm/sleepimage
+ highstandbythreshold 50
+ displaysleep         2
+ womp                 1
+ networkoversleep     0
+ sleep                1 (sleep prevented by sharingd)
+ acwake               0
+ halfdim              1
+ tcpkeepalive         1
+ disksleep            10
+=== Python ===
+Python 3.11.15
+cffi==2.1.1
+charm-crypto-framework==0.62
+cryptography==50.0.2
+pycparser==3.12
+pyparsing==3.3.3
+=== Native Dependencies ===
+gmp 6.3.0
+openssl@3 3.6.1
+pbc 1.0.0
+=== Source Revision ===
+eefc0f8fbc7ddd3d8946ea25cfabc2f39c0608cd
+?? benchmarks/
+?? results/benchmark_environment.txt
+?? results/quick/
+?? security_findings.md
+=== Benchmark Configuration ===
+Warmups: 5
+Standard repetitions: 100
+Setup repetitions: 20

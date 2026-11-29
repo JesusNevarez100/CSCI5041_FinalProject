@@ -1,0 +1,57 @@
+IBE vs. Certificate-Based RSA
+Performance Benchmark
+===========================================================================
+Warmups: 5
+Repetitions: 100
+Setup repetitions: 20
+
+=== Authority Setup ===
+IBE   | authority_setup           |     None bytes |    28.1052 ms
+RSA   | authority_setup           |     None bytes |    31.2444 ms
+
+=== Recipient Enrollment ===
+IBE   | recipient_key_issuance    |     None bytes |     1.1848 ms
+RSA   | recipient_key_generation  |     None bytes |    29.2544 ms
+RSA   | certificate_issuance      |     None bytes |     0.6198 ms
+RSA   | certificate_validation    |     None bytes |     0.1171 ms
+
+=== Payload: 0 bytes ===
+IBE   | encryption                |        0 bytes |    24.9689 ms
+IBE   | decryption                |        0 bytes |    21.8482 ms
+RSA   | encryption                |        0 bytes |     0.1958 ms
+RSA   | encryption_prevalidated   |        0 bytes |     0.0646 ms
+RSA   | decryption                |        0 bytes |     0.5371 ms
+
+=== Payload: 128 bytes ===
+RSA   | encryption                |      128 bytes |     0.2136 ms
+RSA   | encryption_prevalidated   |      128 bytes |     0.0667 ms
+RSA   | decryption                |      128 bytes |     0.5395 ms
+IBE   | encryption                |      128 bytes |    24.9252 ms
+IBE   | decryption                |      128 bytes |    22.9690 ms
+
+=== Payload: 1024 bytes ===
+IBE   | encryption                |     1024 bytes |    26.2609 ms
+IBE   | decryption                |     1024 bytes |    22.0455 ms
+RSA   | encryption                |     1024 bytes |     0.2068 ms
+RSA   | encryption_prevalidated   |     1024 bytes |     0.0653 ms
+RSA   | decryption                |     1024 bytes |     0.5365 ms
+
+=== Payload: 16384 bytes ===
+RSA   | encryption                |    16384 bytes |     0.2068 ms
+RSA   | encryption_prevalidated   |    16384 bytes |     0.0706 ms
+RSA   | decryption                |    16384 bytes |     0.5436 ms
+IBE   | encryption                |    16384 bytes |    24.8086 ms
+IBE   | decryption                |    16384 bytes |    21.6916 ms
+
+=== Payload: 1048576 bytes ===
+IBE   | encryption                |  1048576 bytes |    24.9502 ms
+IBE   | decryption                |  1048576 bytes |    22.0405 ms
+RSA   | encryption                |  1048576 bytes |     0.4537 ms
+RSA   | encryption_prevalidated   |  1048576 bytes |     0.3168 ms
+RSA   | decryption                |  1048576 bytes |     0.7888 ms
+
+Raw results saved to results/timings.csv
+Summary saved to results/timing_summary.csv
+
+Total timed samples: 2860
+Benchmark completed successfully.
