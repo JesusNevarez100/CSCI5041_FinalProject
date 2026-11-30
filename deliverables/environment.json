@@ -1,0 +1,200 @@
+{
+  "project": "Email-Based Identity-Based Encryption",
+  "provenance": {
+    "source": "results/benchmark_environment.txt",
+    "description": "Structured transcription of the recorded benchmark environment. Cryptographic settings and experiment protocols are documented separately."
+  },
+  "benchmark_date": "Wed Nov 25 16:26:41 MST 2026",
+  "source": {
+    "git_revision": "eefc0f8fbc7ddd3d8946ea25cfabc2f39c0608cd",
+    "working_tree_status": [
+      "?? benchmarks/",
+      "?? results/benchmark_environment.txt",
+      "?? results/quick/",
+      "?? security_findings.md"
+    ],
+    "working_tree_dirty": true
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "memory_bytes": 17179869184,
+    "memory_gib": 16.0,
+    "physical_cores": 6,
+    "logical_cores": 12
+  },
+  "operating_system": {
+    "recorded_information": [
+      "ProductName:\t\tmacOS",
+      "ProductVersion:\t\t26.6.2",
+      "BuildVersion:\t\t25G83",
+      "x86_64"
+    ]
+  },
+  "software": {
+    "python": "Python 3.11.15",
+    "python_packages": {
+      "cffi": "2.1.1",
+      "charm-crypto-framework": "0.62",
+      "cryptography": "50.0.2",
+      "pycparser": "3.12",
+      "pyparsing": "3.3.3"
+    },
+    "native_dependencies": {
+      "gmp": [
+        "6.3.0"
+      ],
+      "openssl@3": [
+        "3.6.1"
+      ],
+      "pbc": [
+        "1.0.0"
+      ]
+    }
+  },
+  "power_configuration": [
+    "System-wide power settings:",
+    "Currently in use:",
+    "lidwake              1",
+    "lowpowermode         1",
+    "standbydelayhigh     86400",
+    "proximitywake        0",
+    "standby              1",
+    "standbydelaylow      10800",
+    "ttyskeepawake        1",
+    "hibernatemode        3",
+    "powernap             0",
+    "gpuswitch            2",
+    "hibernatefile        /var/vm/sleepimage",
+    "highstandbythreshold 50",
+    "displaysleep         2",
+    "womp                 1",
+    "networkoversleep     0",
+    "sleep                1 (sleep prevented by sharingd)",
+    "acwake               0",
+    "halfdim              1",
+    "tcpkeepalive         1",
+    "disksleep            10"
+  ],
+  "cryptographic_configuration": {
+    "ibe": {
+      "scheme": "Boneh-Franklin",
+      "pairing_group": "MNT224",
+      "charm_secparam": 1024,
+      "equivalent_security_bits": null
+    },
+    "rsa": {
+      "key_size_bits": 2048,
+      "encryption_padding": "OAEP",
+      "certificate_format": "X.509"
+    },
+    "hybrid_encryption": {
+      "algorithm": "AES-GCM",
+      "key_size_bits": 256
+    }
+  },
+  "timing_protocol": {
+    "clock": "time.perf_counter_ns",
+    "warmup_iterations": 5,
+    "standard_repetitions": 100,
+    "expensive_operation_repetitions": 20,
+    "expensive_operations": [
+      "authority_setup",
+      "rsa_recipient_key_generation"
+    ],
+    "payload_sizes_bytes": [
+      0,
+      128,
+      1024,
+      16384,
+      1048576
+    ],
+    "primary_statistic": "median",
+    "variability_statistic": "interquartile_range",
+    "correctness_checks_outside_timed_region": true
+  },
+  "size_protocol": {
+    "ciphertext_repetitions": 20,
+    "credential_repetitions": 20,
+    "ciphertext_encoding": "JSON",
+    "ibe_credential_encoding": "Charm objectToBytes",
+    "rsa_credential_encoding": "DER"
+  },
+  "reported_measurement_counts": {
+    "timing": 2860,
+    "ciphertext_size": 200,
+    "credential_size": 180,
+    "total": 3240
+  },
+  "limitations": [
+    "IBE and RSA configurations are not established as security-equivalent.",
+    "Charm secparam is not a measure of equivalent cryptographic security strength.",
+    "Network communication and human verification delays are excluded.",
+    "Email verification is simulated.",
+    "The tested IBE implementation has a confirmed masking weakness and G2 validation limitation.",
+    "The environment record describes the timing benchmark environment; later experiments were not independently checked for environment changes."
+  ],
+  "recorded_environment_sections": {
+    "Benchmark Environment": [
+      "Wed Nov 25 16:26:41 MST 2026",
+      "ProductName:\t\tmacOS",
+      "ProductVersion:\t\t26.6.2",
+      "BuildVersion:\t\t25G83",
+      "x86_64"
+    ],
+    "Hardware": [
+      "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+      "17179869184",
+      "6",
+      "12"
+    ],
+    "Power Configuration": [
+      "System-wide power settings:",
+      "Currently in use:",
+      "lidwake              1",
+      "lowpowermode         1",
+      "standbydelayhigh     86400",
+      "proximitywake        0",
+      "standby              1",
+      "standbydelaylow      10800",
+      "ttyskeepawake        1",
+      "hibernatemode        3",
+      "powernap             0",
+      "gpuswitch            2",
+      "hibernatefile        /var/vm/sleepimage",
+      "highstandbythreshold 50",
+      "displaysleep         2",
+      "womp                 1",
+      "networkoversleep     0",
+      "sleep                1 (sleep prevented by sharingd)",
+      "acwake               0",
+      "halfdim              1",
+      "tcpkeepalive         1",
+      "disksleep            10"
+    ],
+    "Python": [
+      "Python 3.11.15",
+      "cffi==2.1.1",
+      "charm-crypto-framework==0.62",
+      "cryptography==50.0.2",
+      "pycparser==3.12",
+      "pyparsing==3.3.3"
+    ],
+    "Native Dependencies": [
+      "gmp 6.3.0",
+      "openssl@3 3.6.1",
+      "pbc 1.0.0"
+    ],
+    "Source Revision": [
+      "eefc0f8fbc7ddd3d8946ea25cfabc2f39c0608cd",
+      "?? benchmarks/",
+      "?? results/benchmark_environment.txt",
+      "?? results/quick/",
+      "?? security_findings.md"
+    ],
+    "Benchmark Configuration": [
+      "Warmups: 5",
+      "Standard repetitions: 100",
+      "Setup repetitions: 20"
+    ]
+  }
+}

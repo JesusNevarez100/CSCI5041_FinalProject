@@ -1,0 +1,31 @@
+IBE vs. Certificate-Based RSA
+Ciphertext Size Benchmark
+===========================================================================
+Repetitions per scheme and size: 20
+
+Measuring payload: 0 bytes
+
+Measuring payload: 128 bytes
+
+Measuring payload: 1,024 bytes
+
+Measuring payload: 16,384 bytes
+
+Measuring payload: 1,048,576 bytes
+
+=== Size Summary ===
+IBE   |          0 B plaintext |        734.0 B serialized |        734.0 B overhead
+RSA   |          0 B plaintext |        633.0 B serialized |        633.0 B overhead
+IBE   |        128 B plaintext |        902.0 B serialized |        774.0 B overhead
+RSA   |        128 B plaintext |        801.0 B serialized |        673.0 B overhead
+IBE   |      1,024 B plaintext |      2,098.0 B serialized |      1,074.0 B overhead
+RSA   |      1,024 B plaintext |      1,997.0 B serialized |        973.0 B overhead
+IBE   |     16,384 B plaintext |     22,578.0 B serialized |      6,194.0 B overhead
+RSA   |     16,384 B plaintext |     22,477.0 B serialized |      6,093.0 B overhead
+IBE   |  1,048,576 B plaintext |  1,398,834.0 B serialized |    350,258.0 B overhead
+RSA   |  1,048,576 B plaintext |  1,398,733.0 B serialized |    350,157.0 B overhead
+
+Total measurements: 200
+Raw results saved to results/sizes.csv
+Summary saved to results/size_summary.csv
+Size benchmark completed successfully.
