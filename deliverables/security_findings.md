@@ -4,7 +4,7 @@
 
 Status: confirmed
 
-Both IBE and certificate-based rSA successfully decrypted the same ciphertext multiple times. Neither implementation maintains replay-detection state. Introducing authenticated message identifiers and application-level replay detection may prove useful. 
+Both IBE and certificate-based RSA successfully decrypted the same ciphertext multiple times. Neither implementation maintains replay-detection state. Introducing authenticated message identifiers and application-level replay detection may prove useful. 
 
 # Finding 2: PKG Key Escrow
 

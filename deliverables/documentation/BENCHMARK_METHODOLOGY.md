@@ -101,11 +101,11 @@ The prevalidated RSA encryption measurement excludes certificate validation and 
 
 # Output
 
-results/timings.csv
+deliverables/timings.csv
 results/timing_summary.csv
 results/benchmark_log.txt
 
-results/sizes.csv
+deliverables/sizes.csv
 results/size_summary.csv
 results/size_benchmark_log.txt
 

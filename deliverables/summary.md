@@ -41,7 +41,7 @@ Complete session-key recovery was not demonstrated. The G2 validation limitation
 | Encryption latency | 24.81-26.26 ms | 0.196-0.454 ms |
 | Decryption latency | 21.69-22.97 ms | 0.536-0.789 ms |
 | Empty-message ciphertext | 734 B | 633 B |
-| 1 MiB ciphertext | 1,398.834 B | 1,398,733 B |
+| 1 MiB ciphertext | 1,398,834 B | 1,398,733 B |
 | Authority public material | 568 B | 762 B |
 | Authority private material | 184 B | 1217 B |
 | Recipient private key | 248 B | 1217 B |
@@ -94,8 +94,8 @@ Results apply to the tested implementation revision and environment.
 
 # Supporting Documentation
 
-THREAT_MODEL.md
-TEST_MATRIX.md
-BENCHMARK_METHODOLOGY.md
-security_findings.md
-performance_findings.md
+deliverables/documentation/THREAT_MODEL.md
+deliverables/documentation/TEST_MATRIX.md
+deliverables/documentation/BENCHMARK_METHODOLOGY.md
+deliverables/security_findings.md
+deliverables/performance_findings.md

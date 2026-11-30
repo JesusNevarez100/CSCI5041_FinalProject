@@ -4,7 +4,7 @@
 
 Our performance evaluation compared the Boneh-Franklin IBE implementation with a certificate-based RSA-2048 baseline. Both implementations used AES-256-GCM for payload encryption. 
 
-Five plaintext sizes ranging from zero bytes to one mebibyte were evaluated. The timing summary reports 2,680 measurements from 31 measurement groups. The ciphertext size evaluation collected 200 measurements from 10 groups. 
+Five plaintext sizes ranging from zero bytes to one mebibyte were evaluated. The timing summary reports 2,860 measurements from 31 measurement groups. The ciphertext size evaluation collected 200 measurements from 10 groups. 
 
 # Authority Setup
 
@@ -80,13 +80,13 @@ IBE's main benefit is its simplified recipient key-distribution model rather tha
 
 # Evidence
 
-results/timings.csv
+deliverables/timings.csv
 results/timing_summary.csv
-results/sizes.csv
-results/size_benchmark.csv
+deliverables/sizes.csv
+results/size_benchmark_log.txt
 results/benchmark_environment.txt
 results/credentials.csv
 results/credential_summary.csv
 results/credential_benchmark_log.txt
-BENCHMARK_METHODOLOGY.md
+deliverables/documentation/BENCHMARK_METHODOLOGY.md
 
