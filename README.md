@@ -1,18 +1,38 @@
 # Email-Based Identity-Based Encryption
 
-Python research prototype comparing Charm Boneh–Franklin IBE with a
-certificate-based hybrid encryption baseline. Due December 1, 2026.
+A Python course research prototype comparing email-based Boneh–Franklin
+identity-based encryption (IBE) with a local-CA certificate-based RSA hybrid
+encryption baseline. Both workflows use AES-256-GCM for message encryption.
+The final presentation is due December 1, 2026.
 
-## Responsibilities
+## Project status and security limitations
 
-- Implementation: IBE workflow and certificate-based baseline.
-- Teammate: security tests and benchmarks for both workflows.
-- Both: integration, interpretation, presentation and rehearsal.
+Both encryption workflows, JSON envelope serialization, simulated authorization,
+security experiments and performance benchmarks are implemented. Evaluation
+was reproduced on macOS x86_64; implementation tests also pass on macOS ARM64.
+The reviewed suite contains 39 passing tests.
 
-## First milestone: reproduce the IBE smoke test
+**This is an educational prototype with a confirmed IBE confidentiality
+weakness. Do not use it to protect real sensitive information.** In the tested
+Charm 0.62/MNT224 implementation, the mask is too short for the encoded AES
+key, leaving at least 32 AES session-key bits visible in ciphertext. Full
+session-key recovery was not demonstrated. The binary-safe adapter fixes byte
+conversion; it does not fix this masking weakness.
 
-Use Python 3.11 on both machines. Create a separate environment on each
-architecture; do not copy `.venv` between machines.
+Charm's G2 membership predicate also rejects legitimately generated elements
+in both tested environments. The JSON reader checks element type and canonical
+encoding but does not establish subgroup validity or safe handling of arbitrary
+hostile point encodings. Neither workflow provides replay protection, forward
+secrecy or sender authentication. See the [security findings](deliverables/security_findings.md).
+
+## Installation
+
+Use Python 3.11 and create a separate environment on each machine. Do not copy
+`.venv` or native libraries between ARM64 and x86_64.
+
+Charm requires native GMP, PBC and OpenSSL dependencies. Follow the
+[Charm installation instructions](https://github.com/JHUISI/charm#installation)
+for your operating system, then run from the repository root:
 
 ```sh
 python3.11 -m venv .venv
@@ -21,168 +41,207 @@ python -m pip install -r requirements.txt
 python -m examples.ibe_smoke_test
 ```
 
-Charm requires native GMP, PBC and OpenSSL libraries. If pip cannot build it,
-follow https://github.com/JHUISI/charm#installation for your platform.
-The current distribution name is `charm-crypto-framework`, not the old
-`charm-crypto` package. Installation status is recorded in SETUP_STATUS.md.
+The distribution is `charm-crypto-framework`, not the older `charm-crypto`
+package. Exact Python dependency versions recorded on each machine are in
+[requirements-local-arm64.txt](requirements-local-arm64.txt) and
+[requirements-local-x86_64.txt](requirements-local-x86_64.txt). These contain
+package versions, not architecture-specific binaries. Native dependency
+versions and build details are recorded separately in
+[SETUP_STATUS.md](SETUP_STATUS.md) and the
+[evaluation environment](deliverables/environment.json).
 
-The smoke test demonstrates encryption before key issuance and exact
-decryption. Its additional byte probes check compatibility with later
-session-key wrapping. They are not attack tests.
+The optional Homebrew helper is sourced with `source activate_env.sh` after
+creating `.venv`; it assumes execution from the repository root. Its paths
+are discovered with Homebrew and are not a cross-platform installer.
 
-`MNT224` and `secparam=1024` reproduce the upstream example, not a claim of
-modern or 1024-bit security. Parameter choice and security comparability
-must be documented before interpreting benchmark results.
+## Run the demonstrations
 
-## Implementation sequence
+With `.venv` activated, run commands from the repository root:
 
-1. Reproduce the smoke test on ARM64 and x86_64.
-2. Build the IBE hybrid workflow with AES-GCM payload encryption. Use
-   `ibe_project/key_encoding.py` to preserve all 32 bytes of each AES key.
-3. Build a local-CA certificate baseline with RSA-OAEP key wrapping and the
-   same AES-GCM payload encryption. Validate certificate signature, trust,
-   validity, email identity, and intended key usage before encryption.
-4. Expose separate setup, issuance, encryption, validation and decryption
-   operations so the teammate can test and time them independently.
-5. Measure both implementations on the same host. Report hardware and
-   parameter differences; do not assume their security strengths match.
+| Command | Demonstrates |
+| --- | --- |
+| `python -m examples.ibe_smoke_test` | Deferred key issuance and exact binary session-key recovery |
+| `python -m examples.hybrid_demo` | IBE/AES-GCM encryption, decryption and payload-tampering rejection |
+| `python -m examples.certificate_baseline_demo` | Local CA, validated email certificate and RSA/AES-GCM encryption |
+| `python -m examples.simulated_authorization_demo` | Code-gated key issuance with a labeled simulated inbox |
+| `python -m examples.serialization_demo` | Save/load/decrypt an IBE JSON envelope |
+| `python -m examples.certificate_serialization_demo` | Save/load/decrypt a certificate-baseline JSON envelope |
 
-The IBE and local-CA certificate hybrid workflows are implemented. The full
-security evaluation and benchmark harness remain pending. Local key issuance will be a trusted demo
-operation, not proof of email ownership or an authentication service.
-
-## Identity policy
-
-`ibe_project/identity.py` accepts a restricted ASCII email format, removes
-surrounding whitespace, lowercases the domain and preserves local-part
-case, dots and tags. It prefixes the result with `csci4041:email-ibe:v1:`.
-Use the same resulting string for encryption and extraction. Let Charm
-perform its scheme-specific group hash; do not pre-hash the identity.
-
-## Sources
-
-- https://github.com/JHUISI/charm
-- https://github.com/JHUISI/charm/blob/dev/charm/schemes/ibenc/ibenc_bf01.py
-
-This repository is a course prototype. No experimental results have been
-collected yet.
-
-## AES key encoding
-
-Encode AES-256 keys as `0x01 || key` before IBE encryption. After IBE
-decryption, require the prefix and exact 33-byte length before extracting
-the key. This preserves leading zeros; integrity comes from the cryptographic
-construction, not the prefix. The smoke test checks real Charm round trips.
-
-Use `BinarySafeBonehFranklin` from `ibe_project/boneh_franklin.py`: it replaces
-Charm's byte codec with explicit big-endian integer conversion to avoid
-embedded-NUL truncation observed in this build. The prefix and this adapter
-are both required. Pairing and encryption operations remain in Charm.
-
-## Hybrid message encryption
+Serialization demos create `artifacts/message.json` and
+`artifacts/certificate-message.json`. They refuse to overwrite existing files.
+Pass a new destination on subsequent runs:
 
 ```sh
-python -m examples.hybrid_demo
+python -m examples.serialization_demo artifacts/ibe-run2.json
+python -m examples.certificate_serialization_demo artifacts/rsa-run2.json
+```
+
+Keys and public parameters remain in memory. Saving an envelope does not save
+the keys needed to decrypt it after restarting Python. Cross-host envelope/key
+interoperability has not been verified; successful local runs on two
+architectures do not establish that interoperability.
+
+## How the workflows work
+
+### Identity-based encryption
+
+The sender encrypts a fresh random AES key using public PKG parameters and the
+recipient's email identity, then encrypts the message with AES-GCM. The PKG can
+issue the matching private key after the ciphertext has been created. The
+recipient recovers the AES key and authenticates/decrypts the message.
+
+`ibe_project/identity.py` implements a restricted ASCII email policy: strip
+surrounding whitespace, lowercase the domain, and preserve local-part case,
+dots and tags. IBE identities include the prefix `csci4041:email-ibe:v1:`.
+Formatting an identity does not verify mailbox ownership.
+
+`ibe_project/key_encoding.py` prefixes each 32-byte AES key with `0x01`.
+`ibe_project/boneh_franklin.py` uses explicit big-endian byte/integer conversion
+to preserve leading and embedded zero bytes. This encoding adjustment is
+separate from the unresolved masking weakness described above.
+
+The configuration is MNT224 with Charm `secparam=1024`. That setting does not
+mean 1024-bit security. Use one IBE workflow/group configuration per process:
+upstream Charm stores group/hash state in module globals.
+
+### Certificate-based baseline
+
+The recipient generates an RSA-2048 key pair. A trusted local CA signs a
+certificate binding the email address to the recipient's public key. The
+sender validates the certificate against an independently trusted root, then
+wraps a fresh AES key with RSA-OAEP using SHA-256/MGF1-SHA256. AES-256-GCM
+encrypts the message.
+
+Validation checks signatures, validity, canonical email SAN, CA authority,
+key usage, purpose and the supported certificate profile. This is a single
+pinned root with directly signed leaf certificates, not a general X.509 path
+validator. Certificate issuance is a trusted/simulated operation; no real
+ownership check, certificate discovery, intermediate chain or revocation
+service is implemented. Details: [CERTIFICATE_BASELINE.md](CERTIFICATE_BASELINE.md).
+
+The PKG can derive recipient private keys, creating inherent key escrow.
+The CA signs public-key bindings without deriving recipient private keys;
+CA compromise can authorize fraudulent bindings but does not by itself
+recover historical ciphertext under genuine recipient keys.
+
+### Authorization and email delivery
+
+`VerifiedPKG` in `ibe_project/email_verification.py` gates private-key issuance
+on an eight-digit code with a ten-minute lifetime, five attempts and single-use
+enforcement. Request limits are process-local and reset on restart. The direct
+`IBEWorkflow.issue_key()` method is an internal trusted operation that bypasses
+this gate and must not be exposed to untrusted clients.
+
+The presentation uses simulated email delivery. Its console inbox demonstrates
+the authorization gate, not control of a real mailbox. SMTP delivery is also
+implemented, but live delivery remains unverified and requires configuration:
+
+```sh
+python -m examples.email_verification_demo
+```
+
+See [EMAIL_VERIFICATION.md](EMAIL_VERIFICATION.md). Credentials and real private
+keys must not be committed. No remote PKG or secure remote key-delivery service
+is deployed.
+
+## Tests and security experiments
+
+```sh
 python -m unittest discover -s tests -v
+python -m experiments.check_masking
+python -m experiments.check_group_membership
 ```
 
-`ibe_project/hybrid.py` provides `IBEWorkflow.setup`, `issue_key`, `encrypt`,
-and `decrypt`. Encrypt before calling `issue_key` to demonstrate deferred
-enrollment. Each message gets a new AES-256 key and 12-byte nonce. The key
-is prefix-encoded and protected with the binary-safe Boneh–Franklin adapter;
-AES-GCM protects the message. The version, identity and all three wrapped-key
-components are authenticated as associated data. Decryption returns bytes or
-raises `DecryptionError` for the checked invalid-envelope cases.
+The 39 tests cover functional recovery, deferred enrollment, wrong recipients,
+tampering, certificate validation, serialization, authorization logic, replay,
+key/authority compromise and certificate expiration. A test confirming replay
+or compromise behavior documents a limitation rather than proving protection.
+Functional tests do not establish cryptographic security.
 
-The envelope can now be saved and loaded as versioned JSON using
-`ibe_project/serialization.py`. Cross-architecture compatibility is untested. Run one workflow/group configuration per
-process because upstream Charm stores its group in module globals. Existing
-parameter choices and encoding fixes do not establish a security level or
-constitute an audit. This prototype does not authenticate senders, verify
-email ownership, prevent replay or implement expiry.
+- [Threat model](deliverables/documentation/THREAT_MODEL.md)
+- [Test matrix](deliverables/documentation/TEST_MATRIX.md)
+- [Security findings](deliverables/security_findings.md)
+- [Recorded masking experiment](results/masking.txt)
+- [Recorded membership experiment](results/group_membership.txt)
 
-Local integration checks cover deferred enrollment, empty/binary/100 KB
-payloads, fresh encryptions, wrong recipient, and altered payload, nonce,
-identity, scheme and wrapped key. They complement the teammate's security
-suite; no performance benchmarks have been collected.
+## Evaluation results
 
-## Encrypted-envelope serialization
+Recorded performance measurements were collected on the same macOS x86_64
+Intel Core i7-9750H host using Python 3.11.15, Charm 0.62 and cryptography 50.0.2.
+The data contains 2,860 timing samples across 31 groups, 200 ciphertext-size
+measurements and 180 credential-size measurements: 3,240 measurements total.
+
+| Metric | IBE | Certificate-based RSA |
+| --- | --- | --- |
+| Median authority setup | 28.105 ms | 31.244 ms |
+| Median recipient key issuance/generation | 1.185 ms | 29.254 ms |
+| Additional median certificate issuance | Not required | 0.620 ms |
+| Median encryption, across tested message sizes | 24.81–26.26 ms | 0.196–0.454 ms, including validation |
+| Median decryption, across tested message sizes | 21.69–22.97 ms | 0.536–0.789 ms |
+| Median empty-message JSON envelope | 734 B | 633 B |
+| Median 1 MiB-message JSON envelope | 1,398,834 B | 1,398,733 B |
+
+Payload sizes were 0, 128, 1,024, 16,384 and 1,048,576 bytes. Certificate
+validation had a median of 0.117 ms and was also measured separately.
+JSON sizes include encoding and metadata; certificates and public-parameter
+distribution are accounted for separately. The credential-distribution graphs
+are projections from measured sizes, not network experiments.
+
+**These configurations are not established as security-equivalent.** Timings
+apply to the tested implementation/environment, including its IBE weakness.
+They exclude network delivery, certificate discovery and human verification.
+IBE issuance and RSA key generation are different enrollment operations; the
+table separates the additional certificate-issuance cost. Credential sizes
+use different formats (Charm serialization versus DER), not equal-strength
+cryptographic representations.
+
+- [Evaluation summary](deliverables/summary.md)
+- [Performance findings](deliverables/performance_findings.md)
+- [Benchmark methodology](deliverables/documentation/BENCHMARK_METHODOLOGY.md)
+- [Environment and provenance](deliverables/environment.json)
+- [Raw timings](deliverables/timings.csv) and [timing summary](results/timing_summary.csv)
+- [Raw ciphertext sizes](deliverables/sizes.csv) and [size summary](results/size_summary.csv)
+- [Raw credential sizes](results/credentials.csv) and [credential summary](results/credential_summary.csv)
+- [Presentation graphs](ibe_presentation_graphs/)
+
+## Reproduce benchmarks
 
 ```sh
-python -m examples.serialization_demo
-# Or choose a new destination:
-python -m examples.serialization_demo artifacts/another-message.json
+python -m benchmarks.benchmark --quick
+python -m benchmarks.benchmark
+python -m benchmarks.measure_sizes
+python -m benchmarks.measure_credentials
 ```
 
-This saves, reloads and decrypts an encrypted message. Existing files are
-not overwritten. The default destination is `artifacts/message.json`.
-Public parameters and private keys remain in memory: this demonstration does
-not yet provide decryption across program restarts or distribute PKG keys.
-Never include the master secret or plaintext session key in the envelope.
+Run both schemes on the same host. The quick timing run writes to
+`results/quick/`; full commands write or overwrite CSVs under `results/`,
+including tracked summaries/credential data. Use a separate checkout for new
+measurements to preserve the recorded evaluation. Original submitted timing
+and ciphertext-size samples are under `deliverables/`; scripts produce fresh
+samples under `results/`. Do not silently replace the recorded x86_64 results
+with a new machine's results.
 
-API: `dumps(group, envelope)` / `loads(group, bytes)` and
-`save(group, envelope, path)` / `load(group, path)`. The JSON format identifies
-its version and fixed MNT224/secparam1024 configuration. Group elements,
-nonce and payload use Base64; ciphertext integers use hexadecimal. Measure
-`len(dumps(group, envelope))` for total JSON wire size, including encoding
-and metadata overhead. This differs from raw cryptographic ciphertext size.
+The benchmark measures validation, normal certificate encryption and
+prevalidated encryption separately. `encrypt_prevalidated` skips trust and
+expiry checks and is a benchmark primitive, not the complete sender workflow.
+See [TEAMMATE_HANDOFF.md](TEAMMATE_HANDOFF.md) for API and measurement details.
 
-Parsing rejects unknown versions/fields, duplicate fields, invalid encodings,
-wrong nonce length and oversized files (16 MiB maximum). A parsed envelope
-still requires authenticated decryption; parsing does not authenticate it.
-Charm's native group decoder processes the serialized point. In this local
-Charm 0.62/MNT224 build, `ismember` returns False even for generated G2
-points. The parser checks type and exact reserialization but cannot claim
-subgroup validation or safe processing of arbitrary hostile point encodings.
-The teammate should include this limitation in the security evaluation.
+## Repository guide
 
-## Mailbox verification
+| Location | Contents |
+| --- | --- |
+| `ibe_project/` | Encryption workflows, identity policy, authorization and JSON codecs |
+| `examples/` | Interactive and command-line demonstrations |
+| `tests/` | Implementation and security-evaluation tests |
+| `experiments/` | Upstream masking and group-membership investigations |
+| `benchmarks/` | Timing, ciphertext-size and credential-size harnesses |
+| `deliverables/` | Reviewed reports, raw timing/size samples and environment record |
+| `results/` | Evaluation logs, summaries and credential samples |
+| `ibe_presentation_graphs/` | Generated presentation figures |
 
-The SMTP-backed local PKG flow is implemented. See EMAIL_VERIFICATION.md for
-configuration and run `python -m examples.email_verification_demo`. This is
-separate from the earlier trusted-issuance demos. The verified flow gates
-issuance on a single-use emailed code; the underlying `issue_key` operation
-remains internal. Real delivery requires SMTP credentials and has not yet
-been tested. This adds mailbox access verification, not a deployed remote
-PKG or secure remote key-delivery service.
+## References
 
-## Simulated authorization demonstration (no SMTP)
-
-```sh
-python -m examples.simulated_authorization_demo
-```
-
-Accept the example recipient or enter an address. Copy the code displayed in
-the clearly labeled simulated inbox into the prompt. You may first enter a
-wrong code to demonstrate denial. Correct verification issues the recipient
-key, decrypts the earlier message, and demonstrates code-reuse rejection.
-Five failed attempts stop issuance. The example uses the same VerifiedPKG
-logic as SMTP delivery, with only its mail transport replaced.
-
-Presentation wording: "Email delivery is simulated. The prototype implements
-and tests the authorization gate, but this demonstration does not establish
-control of a real mailbox." The simulated inbox prints its code intentionally;
-this example must not be used as a real authorization mechanism.
-
-## Local-CA certificate baseline
-
-Run `python -m examples.certificate_baseline_demo`. See
-CERTIFICATE_BASELINE.md for the interface, trust model, validation checks and
-benchmark boundaries. The baseline uses RSA-2048/OAEP-SHA256 key transport
-and AES-256-GCM payload encryption. Certificate issuance is trusted/simulated;
-certificate validation runs on every normal encryption call.
-
-## Certificate-envelope serialization
-
-Run `python -m examples.certificate_serialization_demo` to create, load and
-decrypt `artifacts/certificate-message.json`. Use a new output path on repeat
-runs; existing files are protected from overwrite. Both workflows now provide
-JSON wire-size measurements; see CERTIFICATE_BASELINE.md for equivalent
-measurement calls and separate certificate/public-parameter overhead.
-
-## Teammate handoff
-
-Start with TEAMMATE_HANDOFF.md for x86_64 setup, acceptance commands, security
-experiments, benchmark boundaries, size accounting and result deliverables.
-The repository source still needs to be committed/pushed or otherwise shared;
-the handoff document does not publish it automatically.
+- [Charm framework](https://github.com/JHUISI/charm)
+- [Charm Boneh–Franklin implementation](https://github.com/JHUISI/charm/blob/dev/charm/schemes/ibenc/ibenc_bf01.py)
+- [Cryptography X.509 tutorial](https://cryptography.io/en/latest/x509/tutorial/)
+- [Cryptography RSA documentation](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/)
